@@ -1,3 +1,4 @@
+// prisma/schema.prisma
 generator client {
   provider = "prisma-client-js"
 }
@@ -15,8 +16,9 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // 🔁 back-reference so the relation is complete
   watchlists Watchlist[]
+  ratings    Rating[]
+  logs       WatchLog[]
 }
 
 model Watchlist {
@@ -28,8 +30,36 @@ model Watchlist {
   posterPath String?
   createdAt  DateTime @default(now())
 
-  // 🔗 relation to User
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, tmdbId, mediaType])
+}
+
+model Rating {
+  id         String   @id @default(cuid())
+  userId     String
+  tmdbId     Int
+  mediaType  String
+  rating     Int // 1-5
+  title      String
+  posterPath String?
+  genresJson String?
+  reviewedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tmdbId, mediaType])
+}
+
+model WatchLog {
+  id         String   @id @default(cuid())
+  userId     String
+  tmdbId     Int
+  mediaType  String
+  title      String
+  posterPath String?
+  genresJson String?
+  watchedAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
