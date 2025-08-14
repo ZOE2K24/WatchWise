@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 🔁 back-reference so the relation is complete
+  watchlists Watchlist[]
+}
+
+model Watchlist {
+  id         String   @id @default(cuid())
+  userId     String
+  tmdbId     Int
+  mediaType  String // "movie" | "tv"
+  title      String
+  posterPath String?
+  createdAt  DateTime @default(now())
+
+  // 🔗 relation to User
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tmdbId, mediaType])
+}
